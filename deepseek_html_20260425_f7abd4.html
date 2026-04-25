@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roletta AI | Precision Greenhouse Systems</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.0/umd/lucide.min.js"></script>
+    <style>
+        :root {
+            --primary: #22c55e;
+            --primary-dark: #16a34a;
+            --accent: #fbbf24;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --bg-body: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.9);
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg-body); color: var(--text-main); line-height: 1.6; }
+
+        /* Navigation */
+        .nav { position: sticky; top: 0; background: var(--glass); backdrop-filter: blur(10px); z-index: 1000; border-bottom: 1px solid #e2e8f0; }
+        .nav-content { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; }
+        .logo { font-weight: 800; font-size: 1.5rem; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; }
+
+        /* Hero Section */
+        .hero { padding: 8rem 2rem 5rem; text-align: center; background: radial-gradient(circle at top right, #f0fdf4, transparent); }
+        .hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.1; margin-bottom: 1.5rem; letter-spacing: -0.02em; }
+        .hero span { color: var(--primary); }
+        .hero p { max-width: 700px; margin: 0 auto 2.5rem; font-size: 1.25rem; color: var(--text-muted); }
+
+        /* Dashboard Simulation */
+        .dashboard-preview { max-width: 1000px; margin: -2rem auto 4rem; background: #1e293b; border-radius: 24px; padding: 2rem; color: white; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+        .stat-card { background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); transition: transform 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); background: rgba(255,255,255,0.1); }
+        .stat-label { font-size: 0.875rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
+        .stat-value { font-size: 2rem; font-weight: 700; margin-top: 0.5rem; color: var(--primary); }
+
+        /* Features */
+        .section-padding { padding: 5rem 2rem; max-width: 1200px; margin: 0 auto; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; }
+        .card { background: white; padding: 2.5rem; border-radius: 24px; border: 1px solid #f1f5f9; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; }
+        .card:hover { transform: translateY(-8px); border-color: var(--primary); box-shadow: var(--shadow); }
+        .icon-box { width: 50px; height: 50px; background: #f0fdf4; color: var(--primary); display: flex; align-items: center; justify-content: center; border-radius: 12px; margin-bottom: 1.5rem; }
+
+        /* Contact Form */
+        .contact-container { display: grid; grid-template-columns: 1fr 1.5fr; gap: 4rem; background: white; border-radius: 32px; overflow: hidden; box-shadow: var(--shadow); }
+        .contact-info { background: var(--primary); color: white; padding: 4rem; display: flex; flex-direction: column; justify-content: center; }
+        .form-body { padding: 4rem; }
+        input, select, textarea { width: 100%; padding: 1rem; margin-bottom: 1rem; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 1rem; outline: none; transition: 0.2s; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(34,197,94,0.1); }
+        .btn-submit { background: var(--primary); color: white; border: none; padding: 1rem 2rem; border-radius: 12px; font-weight: 700; width: 100%; cursor: pointer; transition: all 0.3s; }
+        .btn-submit:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
+        /* Toast Notification */
+        .toast { position: fixed; bottom: 30px; right: 30px; background: var(--primary-dark); color: white; padding: 12px 24px; border-radius: 50px; z-index: 1000; display: none; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* Admin Panel Button */
+        .admin-btn { position: fixed; bottom: 20px; left: 20px; background: #1e293b; color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; z-index: 1000; font-size: 0.8rem; opacity: 0.7; transition: opacity 0.3s; }
+        .admin-btn:hover { opacity: 1; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 2rem; border-radius: 24px; max-width: 500px; width: 90%; max-height: 80%; overflow-y: auto; }
+        .close-modal { float: right; cursor: pointer; font-size: 1.5rem; }
+
+        .badge { display: inline-block; padding: 4px 8px; background: var(--primary); color: white; border-radius: 12px; font-size: 0.7rem; margin-top: 10px; }
+
+        @media (max-width: 768px) { 
+            .contact-container { grid-template-columns: 1fr; }
+            .hero { padding-top: 4rem; }
+            .admin-btn { bottom: 10px; left: 10px; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="nav">
+        <div class="nav-content">
+            <div class="logo"><i data-lucide="leaf"></i> ROLETTA AI</div>
+            <button onclick="scrollToContact()" style="background: var(--primary); color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; font-weight: 600;">Request Demo</button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>Sustainable Farming <br><span>Powered by Intelligence</span></h1>
+        <p>The first low-cost IoT ecosystem designed specifically for small-scale greenhouse operators. Monitor, automate, and scale with ease.</p>
+        
+        <div class="dashboard-preview">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem;">
+                <span style="font-weight: 600;">SYSTEM STATUS: <span style="color: #22c55e;">● ACTIVE</span></span>
+                <span id="liveClock">00:00:00</span>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Air Temperature</div>
+                    <div class="stat-value" id="val-temp">24.5°C</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Soil Moisture</div>
+                    <div class="stat-value" id="val-moisture">42%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Daily Water Saved</div>
+                    <div class="stat-value" id="val-water">120L</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="section-padding">
+        <div style="text-align: center; margin-bottom: 4rem;">
+            <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Modular Solutions</h2>
+            <p style="color: var(--text-muted);">Click any module to learn more and show interest</p>
+        </div>
+        <div class="grid" id="featureGrid"></div>
+    </section>
+
+    <section id="contact" class="section-padding">
+        <div class="contact-container">
+            <div class="contact-info">
+                <h2>Ready to automate?</h2>
+                <p style="margin: 1.5rem 0 3rem; opacity: 0.9;">Join 500+ farmers optimizing their yields with Roletta AI technology.</p>
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div style="display: flex; gap: 1rem;"><i data-lucide="map-pin"></i> Welkom, South Africa</div>
+                    <div style="display: flex; gap: 1rem;"><i data-lucide="phone"></i> +27 (0) 12 345 6789</div>
+                    <div style="display: flex; gap: 1rem;"><i data-lucide="mail"></i> technology@roletta.ai</div>
+                </div>
+            </div>
+            <div class="form-body">
+                <form id="leadForm">
+                    <input type="text" placeholder="Full Name" required id="formName">
+                    <input type="email" placeholder="Email Address" required id="formEmail">
+                    <input type="tel" placeholder="WhatsApp Number (for quick response)" id="formPhone">
+                    <select id="formScale">
+                        <option value="">Farm Scale</option>
+                        <option value="small">Small (< 500m²)</option>
+                        <option value="medium">Commercial (500m² - 2000m²)</option>
+                        <option value="large">Industrial (2000m²+)</option>
+                        <option value="planning">Planning to start</option>
+                    </select>
+                    <select id="formInterest">
+                        <option value="">Main Interest</option>
+                        <option value="irrigation">Precision Irrigation</option>
+                        <option value="climate">Climate Control</option>
+                        <option value="security">Security System</option>
+                        <option value="analytics">Yield Analytics</option>
+                        <option value="complete">Complete Package</option>
+                    </select>
+                    <textarea placeholder="Tell us about your crops or questions..." rows="3" id="formMsg"></textarea>
+                    <button type="submit" class="btn-submit">Initialize Consultation →</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Button -->
+    <button class="admin-btn" onclick="showAdminPanel()">📊 View Leads & Analytics</button>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Admin Modal -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeAdminModal()">&times;</span>
+            <h2>📊 Roletta AI - Lead Dashboard</h2>
+            <div id="adminStats" style="margin: 1rem 0; padding: 1rem; background: #f0fdf4; border-radius: 12px;"></div>
+            <h3>Recent Leads</h3>
+            <div id="adminLeadsList" style="max-height: 300px; overflow-y: auto;"></div>
+            <h3 style="margin-top: 1rem;">Feature Interests</h3>
+            <div id="adminInterestsList" style="max-height: 200px; overflow-y: auto;"></div>
+            <button onclick="exportLeads()" style="margin-top: 1rem; background: var(--primary); color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer;">📥 Export All Data (CSV)</button>
+            <button onclick="clearAllData()" style="margin-top: 0.5rem; background: #ef4444; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer;">🗑️ Clear Test Data</button>
+        </div>
+    </div>
+
+    <script>
+        // ============ DATA STORAGE ============
+        let leads = JSON.parse(localStorage.getItem('roletta_leads_v2') || '[]');
+        let interactions = JSON.parse(localStorage.getItem('roletta_interactions_v2') || '[]');
+        let sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        let sessionStart = Date.now();
+
+        // ============ FEATURE DATA ============
+        const FEATURES = [
+            { id: 'irr', icon: 'droplets', title: 'Precision Irrigation', desc: 'Closed-loop moisture control using AI predictive modeling to eliminate water waste.', metric: '70% Water Savings', longDesc: 'Our AI irrigation system uses soil moisture sensors and weather data to water plants only when needed. Farmers report 70% water savings and healthier crops.' },
+            { id: 'cli', icon: 'thermometer', title: 'Climate Dynamics', desc: 'Automated thermal regulation via smart venting and fan integration.', metric: '40% Energy Efficiency', longDesc: 'Smart fans, heaters, and vents work together to maintain perfect temperature and humidity - saving 40% on electricity bills.' },
+            { id: 'sec', icon: 'shield-check', title: 'Biometric Security', desc: 'IoT camera feeds with motion-triggered cloud recording and instant mobile alerts.', metric: '24/7 Coverage', longDesc: 'HD cameras with night vision, motion detection, and instant WhatsApp alerts. View your greenhouse from anywhere.' },
+            { id: 'anl', icon: 'bar-chart-3', title: 'Yield Analytics', desc: 'Advanced data logging to help predict harvest windows and optimize crop health.', metric: '35% Higher Yield', longDesc: 'Data-driven insights to optimize planting, feeding, and harvesting - leading to 35% higher yields.' }
+        ];
+
+        // ============ RENDER FEATURES ============
+        const grid = document.getElementById('featureGrid');
+        FEATURES.forEach(f => {
+            grid.innerHTML += `
+                <div class="card" onclick="showFeatureDetail('${f.id}', '${f.title}', '${f.longDesc}', '${f.metric}')">
+                    <div class="icon-box"><i data-lucide="${f.icon}"></i></div>
+                    <h3>${f.title}</h3>
+                    <p style="color: var(--text-muted); margin: 1rem 0;">${f.desc}</p>
+                    <div style="font-weight: 700; color: var(--primary); font-size: 0.875rem;">${f.metric}</div>
+                    <div class="badge">Click to learn more →</div>
+                </div>
+            `;
+        });
+
+        // ============ TRACKING FUNCTIONS ============
+        function trackInteraction(featureTitle, action = 'click') {
+            const interaction = {
+                id: Date.now(),
+                type: 'feature_interest',
+                feature: featureTitle,
+                action: action,
+                sessionId: sessionId,
+                timestamp: new Date().toISOString()
+            };
+            interactions.push(interaction);
+            localStorage.setItem('roletta_interactions_v2', JSON.stringify(interactions));
+            console.log(`📊 Tracked: ${featureTitle} - ${action}`);
+            return interactions.length;
+        }
+
+        function trackPageView() {
+            const pageView = {
+                id: Date.now(),
+                type: 'page_view',
+                sessionId: sessionId,
+                timestamp: new Date().toISOString(),
+                referrer: document.referrer || 'direct'
+            };
+            interactions.push(pageView);
+            localStorage.setItem('roletta_interactions_v2', JSON.stringify(interactions));
+        }
+
+        function trackTimeSpent() {
+            const timeSpent = Math.floor((Date.now() - sessionStart) / 1000);
+            const timeEvent = {
+                id: Date.now(),
+                type: 'time_spent',
+                seconds: timeSpent,
+                sessionId: sessionId,
+                timestamp: new Date().toISOString()
+            };
+            interactions.push(timeEvent);
+            localStorage.setItem('roletta_interactions_v2', JSON.stringify(interactions));
+        }
+
+        // ============ FEATURE MODAL ============
+        function showFeatureDetail(featureId, title, description, metric) {
+            // Track interest
+            trackInteraction(title, 'detailed_view');
+            
+            // Create modal
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'flex';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <span class="close-modal" onclick="this.parentElement.parentElement.remove()">&times;</span>
+                    <h2>${title}</h2>
+                    <p style="margin: 1rem 0;">${description}</p>
+                    <div style="background: #f0fdf4; padding: 1rem; border-radius: 12px; margin: 1rem 0;">
+                        <strong>💡 Key Benefit:</strong> ${metric}
+                    </div>
+                    <button onclick="scrollToContact(); this.parentElement.parentElement.remove();" class="btn-submit" style="margin-top: 1rem;">
+                        💬 I'm interested - Contact Me
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            // Show toast
+            showToast(`💚 Interested in ${title}? Fill the form below!`);
+        }
+
+        // ============ SCROLL TRACKING ============
+        let maxScroll = 0;
+        window.addEventListener('scroll', () => {
+            const scrollPercent = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+            if (scrollPercent > maxScroll + 25) {
+                maxScroll = scrollPercent;
+                const scrollEvent = {
+                    id: Date.now(),
+                    type: 'scroll_depth',
+                    percent: Math.floor(scrollPercent),
+                    sessionId: sessionId,
+                    timestamp: new Date().toISOString()
+                };
+                interactions.push(scrollEvent);
+                localStorage.setItem('roletta_interactions_v2', JSON.stringify(interactions));
+            }
+        });
+
+        // ============ LIVE STATS ============
+        function updateStats() {
+            const temp = (22 + Math.random() * 5).toFixed(1);
+            const moist = Math.floor(35 + Math.random() * 15);
+            const water = Math.floor(80 + Math.random() * 100);
+            document.getElementById('val-temp').innerText = `${temp}°C`;
+            document.getElementById('val-moisture').innerText = `${moist}%`;
+            document.getElementById('val-water').innerText = `${water}L`;
+            document.getElementById('liveClock').innerText = new Date().toLocaleTimeString();
+        }
+        setInterval(updateStats, 3000);
+        updateStats();
+
+        // ============ TOAST ============
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // ============ CONTACT FORM ============
+        document.getElementById('leadForm').onsubmit = (e) => {
+            e.preventDefault();
+            
+            const leadData = {
+                id: Date.now(),
+                name: document.getElementById('formName').value,
+                email: document.getElementById('formEmail').value,
+                phone: document.getElementById('formPhone').value || 'Not provided',
+                scale: document.getElementById('formScale').value,
+                interest: document.getElementById('formInterest').value,
+                message: document.getElementById('formMsg').value,
+                featuresViewed: interactions.filter(i => i.type === 'feature_interest').length,
+                totalInteractions: interactions.length,
+                sessionId: sessionId,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Save lead
+            leads.push(leadData);
+            localStorage.setItem('roletta_leads_v2', JSON.stringify(leads));
+            
+            // Track submission
+            const submitEvent = {
+                id: Date.now(),
+                type: 'lead_submission',
+                leadId: leadData.id,
+                interest: leadData.interest,
+                sessionId: sessionId,
+                timestamp: new Date().toISOString()
+            };
+            interactions.push(submitEvent);
+            localStorage.setItem('roletta_interactions_v2', JSON.stringify(interactions));
+            
+            // Show success
+            alert(`✅ Thank you, ${leadData.name}! Our team will contact you via WhatsApp within 24 hours with a personalized demo.`);
+            
+            // Reset form
+            e.target.reset();
+            
+            // Track time spent before submission
+            trackTimeSpent();
+        };
+
+        // ============ ADMIN PANEL ============
+        function showAdminPanel() {
+            const modal = document.getElementById('adminModal');
+            modal.style.display = 'flex';
+            
+            // Update stats
+            const totalLeads = leads.length;
+            const totalInteractions = interactions.length;
+            const featureClicks = interactions.filter(i => i.type === 'feature_interest').length;
+            const today = new Date().toISOString().split('T')[0];
+            const todayLeads = leads.filter(l => l.timestamp.startsWith(today)).length;
+            
+            document.getElementById('adminStats').innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; text-align: center;">
+                    <div><strong>${totalLeads}</strong><br>Total Leads</div>
+                    <div><strong>${todayLeads}</strong><br>Today</div>
+                    <div><strong>${featureClicks}</strong><br>Feature Interests</div>
+                    <div><strong>${totalInteractions}</strong><br>Total Interactions</div>
+                </div>
+            `;
+            
+            // Leads list
+            if (leads.length === 0) {
+                document.getElementById('adminLeadsList').innerHTML = '<p>No leads yet. Share your link!</p>';
+            } else {
+                document.getElementById('adminLeadsList').innerHTML = leads.slice(-10).reverse().map(l => `
+                    <div style="border-bottom: 1px solid #ddd; padding: 10px;">
+                        <strong>${l.name}</strong> - ${l.email}<br>
+                        📞 ${l.phone} | 🌾 ${l.scale} | 🎯 ${l.interest}<br>
+                        <small>${new Date(l.timestamp).toLocaleString()}</small>
+                        ${l.featuresViewed ? `<br><small>📊 Viewed ${l.featuresViewed} features</small>` : ''}
+                    </div>
+                `).join('');
+            }
+            
+            // Interests list
+            const featureInterests = interactions.filter(i => i.type === 'feature_interest').slice(-15).reverse();
+            if (featureInterests.length === 0) {
+                document.getElementById('adminInterestsList').innerHTML = '<p>No feature interests yet</p>';
+            } else {
+                document.getElementById('adminInterestsList').innerHTML = featureInterests.map(i => `
+                    <div style="border-bottom: 1px solid #ddd; padding: 5px;">
+                        🎯 ${i.feature} - ${new Date(i.timestamp).toLocaleString()}
+                    </div>
+                `).join('');
+            }
+        }
+        
+        function closeAdminModal() {
+            document.getElementById('adminModal').style.display = 'none';
+        }
+        
+        function exportLeads() {
+            const allData = {
+                leads: leads,
+                interactions: interactions,
+                exportDate: new Date().toISOString()
+            };
+            const dataStr = JSON.stringify(allData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `roletta_data_${new Date().toISOString()}.json`;
+            a.click();
+            
+            // Also export CSV
+            if (leads.length > 0) {
+                let csv = 'Name,Email,Phone,Scale,Interest,Message,Timestamp,FeaturesViewed\n';
+                leads.forEach(l => {
+                    csv += `"${l.name}","${l.email}","${l.phone}","${l.scale}","${l.interest}","${l.message}","${l.timestamp}",${l.featuresViewed || 0}\n`;
+                });
+                const csvBlob = new Blob([csv], { type: 'text/csv' });
+                const csvUrl = URL.createObjectURL(csvBlob);
+                const csvLink = document.createElement('a');
+                csvLink.href = csvUrl;
+                csvLink.download = `roletta_leads_${new Date().toISOString()}.csv`;
+                csvLink.click();
+            }
+            
+            showToast('Data exported successfully!');
+        }
+        
+        function clearAllData() {
+            if (confirm('⚠️ Delete ALL leads and tracking data? This cannot be undone.')) {
+                localStorage.removeItem('roletta_leads_v2');
+                localStorage.removeItem('roletta_interactions_v2');
+                leads = [];
+                interactions = [];
+                showToast('All test data cleared');
+                closeAdminModal();
+            }
+        }
+        
+        function scrollToContact() {
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+            trackInteraction('contact_button', 'click');
+        }
+        
+        // ============ INITIALIZATION ============
+        trackPageView();
+        
+        // Track before unload
+        window.addEventListener('beforeunload', () => {
+            trackTimeSpent();
+        });
+        
+        // Initialize icons
+        setTimeout(() => {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        }, 100);
+        
+        // Close modal when clicking outside
+        window.onclick = (event) => {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+        
+        console.log('🚀 Roletta AI Tracking Active');
+        console.log(`📊 Session ID: ${sessionId}`);
+    </script>
+</body>
+</html>
